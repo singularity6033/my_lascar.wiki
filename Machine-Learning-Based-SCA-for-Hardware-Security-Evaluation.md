@@ -6,6 +6,7 @@ In simulated power traces, each time sample point of one power trace is modeled 
 </div>
 
 
+
 For the previous two power components (P_{exp} and P_{sw.noise}), the calculation starts from plaintexts, xor with secret keys, then processed by the sbox operation in AES (Advanced Encryption Standard) and outputted the power model (hamming weight, hamming distance, etc.). Noted that the aforementioned calculation is just for one byte, if there are multiple exploitable bytes or switching noise bytes, all of them should be calculated, summed together, and multiplied by an optional linear coefficient to form P_{exp} or P_{sw.noise}. For the electronic noise power, it is randomly generated from a pre-defined multi-Gaussian distribution. The constant power is trivial and usually set to zero in our case.
 
 In this project, we divide simulated power traces into two categories: [normal power traces](tutorial/) and fix-random power traces, where the previous one is used in SCA attacks (CPA, DPA, MI...) while the latter one is used in SCA evaluations (T-Test, Chi2-Test, CMI...). Most parameters of these two classes are the same, except for the plaintexts, which are randomly generated from a uniform distribution in normal power traces but manually given in fix-random power traces. Moreover, there is no switching noise power component and the attack time sample point in the fix-random power trace.
