@@ -4,6 +4,7 @@ In simulated power traces, each time sample point of one power trace is modeled 
 
 <div align=center>
 <img src="https://user-images.githubusercontent.com/54566117/213442203-2c793e88-5c4d-4d04-bdbd-98f7cd347273.png">
+<img src="https://user-images.githubusercontent.com/54566117/215254138-03dcf6a7-51a4-41f3-9c28-d287553b5c1e.png">
 </div>
 
 <br>
