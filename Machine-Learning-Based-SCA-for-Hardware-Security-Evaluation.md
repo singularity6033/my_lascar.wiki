@@ -49,7 +49,11 @@ In lascar, each trace has two components: leakage (power values, ndarray) and va
 #### Generation
 We take normal power traces as an example.
 ```
+from Lib_SCA.lascar import SimulatedPowerTraceContainer
+from configs.simulation_configs import normal_simulated_traces
 
+# create instance for simulated power traces (normal)
+container = SimulatedPowerTraceContainer(config_params=normal_simulated_traces)
 ```
 #### Single Trail
 ##### Attack
