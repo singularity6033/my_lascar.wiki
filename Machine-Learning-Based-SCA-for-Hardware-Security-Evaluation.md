@@ -36,13 +36,23 @@ For simulated power traces (normal and fix-random), [configuration parameters](h
 - **idx_switching_noise_bytes**: index of bytes represented for switching noise (only in normal power traces)
 - **noise_sigma_el**: mean of electronic noise
 - **noise_sigma_el**: variance of electronic noise
-- **constant**: the constant term used in calculation of trace power
+- **constant**: the constant term used in the calculation of trace power
 - **sp_curve**: this parameter is used to adjust the magnitude of the 3 artificial time samples (attack time sample and the other 2 behind)
 - **bytes_curve**: this parameter is used to adjust linear coefficients of power of both exploitable signal and switching noise
 - **leakage_model_name**: leakage model used in simulated power traces
 - **masking + number_of_masking_bytes**: masking countermeasure
 - **shuffle + shuffle_range**: shuffle countermeasure
 - **shift + shift_range**: shift countermeasure
-### Generation
 
+### Usage
+In lascar, each trace has two components: leakage (power values, ndarray) and value (middle term along with the leakage, dictionary), for our simulated power traces, the "value" contains 'plaintext', 'leakage_model_output', 'keys', 'power_components' (used to calculate SNR), 'mask', 'trace_idx' (used to partition fixed and random traces), etc.
+#### Generation
+We take normal power traces as an example.
+```
+
+```
+#### Single Trail
+##### Attack
+##### Evaluation
+#### Multiple Trails
 
