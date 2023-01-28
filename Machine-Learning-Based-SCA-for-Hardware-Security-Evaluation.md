@@ -14,6 +14,13 @@ For the previous two power components (P_{exp} and P_{sw.noise}), the calculatio
 <img src="https://user-images.githubusercontent.com/54566117/215254199-571610b0-a355-4e35-b11f-763f0be52c81.png" width="60%">
 </div>
 
-<be>
+<br>
 
 In this project, we divide simulated power traces into two categories: [normal power traces](tutorial/) and fix-random power traces, where the previous one is used in SCA attacks (CPA, DPA, MI...) while the latter one is used in SCA evaluations (T-Test, Chi2-Test, CMI...). Most parameters of these two classes are the same, except for the plaintexts, which are randomly generated from a uniform distribution in normal power traces but manually given in fix-random power traces. Moreover, there is no switching noise power component and the attack time sample point in the fix-random power trace.
+
+<div align=center>
+<img src="https://user-images.githubusercontent.com/54566117/215259361-edd494e6-2140-4ce4-9aa1-c9b65c6e2a95.png">
+</div>
+
+<br>
+
