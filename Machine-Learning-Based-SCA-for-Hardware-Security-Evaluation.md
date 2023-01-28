@@ -16,11 +16,34 @@ For the previous two power components (P_{exp} and P_{sw.noise}), the calculatio
 
 <br>
 
-In this project, we divide simulated power traces into two categories: [normal power traces](https://github.com/singularity6033/my_lascar/blob/master/configs/simulation_configs.py) and [fix-random power traces](https://github.com/singularity6033/my_lascar/blob/master/configs/simulation_configs.py), where the previous one is used in SCA attacks (CPA, DPA, MI...) while the latter one is used in SCA evaluations (T-Test, Chi2-Test, CMI...). Most parameters of these two classes are the same, except for the plaintexts, which are randomly generated from a uniform distribution in normal power traces but manually given in fix-random power traces. Moreover, there is no switching noise power component and the attack time sample point in the fix-random power trace. In the normal power trace, the attack time sample point is replaced with 3 artificial time sample points: one real attack time sample point and two reference attack time sample points right behind. One reference point is exactly the same as the real attack time sample point except for the amplitude while the other is also almost same except for the electronic noise component.
+In this project, we divide simulated power traces into two categories: [normal power traces](https://github.com/singularity6033/my_lascar/blob/master/configs/simulation_configs.py) and [fix-random power traces](https://github.com/singularity6033/my_lascar/blob/master/configs/simulation_configs.py), where the previous one is used in SCA attacks (CPA, DPA, MI...) while the latter one is used in SCA evaluations (T-Test, Chi2-Test, CMI...). Most parameters of these two classes are the same, except for the plaintexts, which are randomly generated from a uniform distribution in normal power traces but manually given in fix-random power traces. Moreover, there is no switching noise power component and the attack time sample point in the fix-random power trace. In the normal power trace, the attack time sample point is replaced with 3 artificial time sample points: one real attack time sample point and two reference attack time sample points right behind. One reference point is almost the same as the real attack time sample point except for the amplitude while the other is except for the electronic noise term. Besides, all traces can be implemented with countermeasures (masking, shuffle, shift...).
 
 <div align=center>
 <img src="https://user-images.githubusercontent.com/54566117/215259361-edd494e6-2140-4ce4-9aa1-c9b65c6e2a95.png" width="60%">
 </div>
 
-<br>
+<be>
+
+For simulated power traces (normal and fix-random), [configuration parameters](https://github.com/singularity6033/my_lascar/blob/master/configs/simulation_configs.py) can be set manually for one trial or viewed as unchanged values in multiple trials, they are listed below:
+-'number_of_traces': total number of traces
+-'number_of_bytes': total number of bytes for each time sample in one trace
+-'fixed_set': give a list of ciphertext for corresponding bytes (assuming each byte has the same ciphertext along the time axis) (only in fixed-random power traces)
+-'number_of_time_samples': total number of time sample points one trace has
+-'attack_sample_point': position (index) of time sample point we presumptively attack (only in normal power traces)
+-'linear_coefficient_exp': linear coefficients of power of the exploitable signal
+-'linear_coefficient_switch': linear coefficients of power of the switching noise (only in normal power traces)
+-'idx_exploitable_bytes': index of bytes represented for exploitable signal
+-'idx_switching_noise_bytes': index of bytes represented for switching noise (only in normal power traces)
+-'noise_sigma_el': mean of electronic noise
+-'noise_sigma_el': variance of electronic noise
+-'constant': constant term used in calculation of trace power
+-'sp_curve': this parameter is used to adjust the magnitude of the 3 artificial time samples (attack time sample and the other 2 behind)
+-'bytes_curve': this parameter is used to adjust linear coefficients of power of both exploitable signal and switching noise
+-'leakage_model_name': leakage model used in simulated power traces
+-'masking' + 'number_of_masking_bytes': masking countermeasure
+-'shuffle' + 'shuffle_range': shuffle countermeasure
+-'shift' + 'shift_range': shift countermeasure
+
+### Generation
+
 
