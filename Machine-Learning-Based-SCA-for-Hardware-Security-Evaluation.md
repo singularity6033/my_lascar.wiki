@@ -48,7 +48,7 @@ For simulated power traces (normal and fix-random), [configuration parameters](h
 In lascar, each trace has two components: leakage (power values, ndarray) and value (middle term along with the leakage, dictionary), for our simulated power traces, the ["value"](https://github.com/singularity6033/my_lascar/blob/master/Lib_SCA/lascar/container/simulation_container.py) contains 'plaintext', 'leakage_model_output', 'keys', 'power_components' (used to calculate SNR), 'mask', 'trace_idx' (used to partition fixed and random traces), etc.
 #### Generation
 We take normal power traces as an example.
-```
+```python
 from Lib_SCA.lascar import SimulatedPowerTraceContainer
 from configs.simulation_configs import normal_simulated_traces
 
@@ -97,8 +97,8 @@ container.leakage_section = [0, 2, 4]
 x5 = container[:].leakages
 ```
 #### Session
-In lascar, there are 3 main class groups: [containers](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/container) (define the functionality for traces generation and storage), [engines](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/engine) (define functionalities to process traces, such as attack methods, evaluation methods, etc.)
-<div align=center>, and [outputs](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/output) (define functionalities to manage results obtained from engines, saving as plots, .XML files, .txt files, etc.). [Session](https://github.com/singularity6033/my_lascar/blob/master/Lib_SCA/lascar/session.py) in lascar is a combination-like class, it will get batches of side channel traces from containers, distribute the batches to the registered engines, and manage the results by outputs.
+In lascar, there are 3 main class groups: [containers](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/container) {define the functionality for traces generation and storage}, [engines](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/engine) {define functionalities to process traces, such as attack methods, evaluation methods, etc.}
+<div align=center>, and [outputs](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/output) {define functionalities to manage results obtained from engines, saving as plots, XML files, txt files, etc.}. [Session](https://github.com/singularity6033/my_lascar/blob/master/Lib_SCA/lascar/session.py) in lascar is a combination-like class, it will get batches of side channel traces from containers, distribute the batches to the registered engines, and manage the results by outputs.
 <img src="https://user-images.githubusercontent.com/54566117/215396038-a92fb85e-8f8f-4f3f-b946-f6419411f0d5.png" width="60%">
 </div>
 
@@ -109,7 +109,7 @@ We just list a few of the SCA attack methods implemented in this repository. For
 
 ###### Correlation Power Attack (CPA)
 The key component to designing CPA is the selection_function (one input parameter for the cpa engine), which returns a modelization of the leakage (hypothetical leakage). In our case (simulation), it will take the attack byte and the attack time sample point as inputs to get the plaintext we assume to attack.
-```
+```python
 def cpa_attack(params, trace_params, output_path):
     container = None
     if params['mode'] == 'normal':
@@ -153,7 +153,7 @@ def cpa_attack(params, trace_params, output_path):
 
 ```
 There are two main ways to run the CPA as well as other attack methods and evaluation methods, they are almost the same:
-```
+```python
 import os
 from tqdm import tqdm
 from Lib_SCA.config_extractor import JSONConfig
