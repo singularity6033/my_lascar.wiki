@@ -152,18 +152,8 @@ def cpa_attack(params, trace_params, output_path):
     session.run(batch_size=params['batch_size'])
 
 ```
-There are two main ways to run the CPA as well as other SCA attack methods and SCA evaluation methods, they are almost the same:
+There are two ways to run the CPA as well as other SCA attack methods and SCA evaluation methods, they are almost the same:
 ```python
-import os
-from tqdm import tqdm
-from Lib_SCA.config_extractor import JSONConfig
-from configs.attack_configs import cpa_config
-from configs.simulation_configs import normal_simulated_traces
-from Lib_SCA.lascar import SimulatedPowerTraceContainer
-from Lib_SCA.lascar import CpaEngine, hamming, Session, SingleMatrixPlotOutputMethod
-from Lib_SCA.lascar.tools.aes import sbox
-
-
 if __name__ == '__main__':
     # for the single trail (just use parameters once)
     cpa_attack(cpa_config, normal_simulated_traces, output_path='./results/cpa')
@@ -275,7 +265,7 @@ def tt_test(params, trace_params, output_path):
     session.run(batch_size=params['batch_size'])
 ```
 ##### Continuous Mutual Information (CMI)
-Powerful SCA evaluation method, the paper link is [here](https://github.com/singularity6033/my_lascar/files/10533238/2011-A.statistical.test.for.information.leaks.using.continuous.mutual.information.pdf). CMI will also require the secret key information to get the mutual information as attack results first and then calculate the evaluation metrics, so in simulation, it will use the normal simulated power traces. 
+A powerful SCA evaluation method, the paper link is [here](https://github.com/singularity6033/my_lascar/files/10533238/2011-A.statistical.test.for.information.leaks.using.continuous.mutual.information.pdf). CMI will also require the secret key information to get the mutual information as attack results first and then calculate the evaluation metrics, so in simulation, it will use the normal simulated power traces. 
 ```python
 def continuous_mutual_information(params, trace_params, output_path):
     params = params
