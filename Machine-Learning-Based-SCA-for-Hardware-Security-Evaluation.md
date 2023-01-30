@@ -97,8 +97,8 @@ container.leakage_section = [0, 2, 4]
 x5 = container[:].leakages
 ```
 #### Session
-In lascar, there are 3 main class groups: [containers](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/container) {define the functionality for traces generation and storage}, [engines](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/engine) {define functionalities to process traces, such as attack methods, evaluation methods, etc.}
-<div align=center>, and [outputs](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/output) {define functionalities to manage results obtained from engines, saving as plots, XML files, txt files, etc.}. [Session](https://github.com/singularity6033/my_lascar/blob/master/Lib_SCA/lascar/session.py) in lascar is a combination-like class, it will get batches of side channel traces from containers, distribute the batches to the registered engines, and manage the results by outputs.
+In lascar, there are 3 main class groups: [containers](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/container) (define the functionality for traces generation and storage), [engines](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/engine) (define functionalities to process traces, such as attack methods, evaluation methods, etc.), and [outputs (https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/output) (define functionalities to manage results obtained from engines, saving as plots, XML files, txt files, etc.). [Session](https://github.com/singularity6033/my_lascar/blob/master/Lib_SCA/lascar/session.py) in lascar is a combination-like class, it will get batches of side channel traces from containers, distribute the batches to the registered engines, and manage the results by outputs.
+<div align=center>
 <img src="https://user-images.githubusercontent.com/54566117/215396038-a92fb85e-8f8f-4f3f-b946-f6419411f0d5.png" width="60%">
 </div>
 
