@@ -97,8 +97,8 @@ container.leakage_section = [0, 2, 4]
 x5 = container[:].leakages
 ```
 #### Session
-In lascar, there are 3 main class groups: [containers](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/container)(define the functionality for traces generation and storage), [engines](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/engine)(define functionalities to process traces, such as attack methods, evaluation methods, etc.)
-<div align=center>, and [outputs](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/output)(define functionalities to manage results obtained from engines, saving as plots, .XML files, .txt files, etc.). [Session]() in lascar is a combination-like class, it will get batches of side channel traces from containers, distribute the batches to the registered engines, and manage the results by outputs.
+In lascar, there are 3 main class groups: [containers](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/container) (define the functionality for traces generation and storage), [engines](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/engine) (define functionalities to process traces, such as attack methods, evaluation methods, etc.)
+<div align=center>, and [outputs](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/output) (define functionalities to manage results obtained from engines, saving as plots, .XML files, .txt files, etc.). [Session](https://github.com/singularity6033/my_lascar/blob/master/Lib_SCA/lascar/session.py) in lascar is a combination-like class, it will get batches of side channel traces from containers, distribute the batches to the registered engines, and manage the results by outputs.
 <img src="https://user-images.githubusercontent.com/54566117/215396038-a92fb85e-8f8f-4f3f-b946-f6419411f0d5.png" width="60%">
 </div>
 
@@ -107,7 +107,7 @@ In lascar, there are 3 main class groups: [containers](https://github.com/singul
 ##### Attack
 We just list a few of the SCA attack methods implemented in this repository. For parameters used in SCA attacks, please refer to [attack_configs.py](https://github.com/singularity6033/my_lascar/blob/master/configs/attack_configs.py).
 
-###### Correlation Power Attack
+###### Correlation Power Attack (CPA)
 The key component to designing CPA is the selection_function (one input parameter for the cpa engine), which returns a modelization of the leakage (hypothetical leakage). In our case (simulation), it will take the attack byte and the attack time sample point as inputs to get the plaintext we assume to attack.
 ```
 def cpa_attack(params, trace_params, output_path):
@@ -196,9 +196,9 @@ if __name__ == '__main__':
         cpa_attack(gt_params, dict_i, './results/cpa/' + dict_i['_id'])
 ```
 
-###### Differential Power Attack
+###### Differential Power Attack (DPA)
 The key component to designing DAP is the selection_function (one input parameter for the cpa engine), which returns a modelization of the leakage (hypothetical leakage). In our case (simulation), it will take the attack byte and the attack time sample point as inputs to get the plaintext we assume to attack.
-```{ .py }
+```python
 def dpa_attack(params, trace_params, output_path):
     container = None
     if params['mode'] == 'normal':
