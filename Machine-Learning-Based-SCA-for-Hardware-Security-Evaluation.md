@@ -22,7 +22,7 @@ In this project, we divide simulated power traces into two categories: [normal p
 <img src="https://user-images.githubusercontent.com/54566117/215259361-edd494e6-2140-4ce4-9aa1-c9b65c6e2a95.png" width="60%">
 </div>
 
-<be>
+<br>
 
 For simulated power traces (normal and fix-random), [configuration parameters](https://github.com/singularity6033/my_lascar/blob/master/configs/simulation_configs.py) can be set manually for one trial or viewed as unchanged values in multiple trials, they are listed below:
 - **number_of_traces**: total number of traces
@@ -52,10 +52,10 @@ We take normal power traces as an example.
 from Lib_SCA.lascar import SimulatedPowerTraceContainer
 from configs.simulation_configs import normal_simulated_traces
 
-# create instance for simulated power traces (normal)
+# create an instance for simulated power traces (normal)
 container = SimulatedPowerTraceContainer(config_params=normal_simulated_traces)
 
-# then we can access the trace like a python list to get traces we want
+# then we can access the trace like a python list to get the traces we want
 
 # get 1st simulated traces
 x1 = container[0]
@@ -66,14 +66,14 @@ x2 = container[4:9]
 # get all simulated traces
 x3 = container[:]
 
-# the instance and all returns are also python generator can be used in for loop
+# the instance and all returns are also python generators that can be used in for loop
 
 # print each trace info in x2
 for tr in x2:
     print(tr)
 
-# for single trace (x1), the return is a 'Trace' object, which has two main attributes: leakage and value
-# we can obtain by
+# for a single trace (x1), the return is a 'Trace' object, which has two main attributes: leakage and value
+# we can obtain them by
 x1_leakage = x1.leakage  # ndarray
 x1_value = x1.value  # dict
 # get middle components...
@@ -81,11 +81,11 @@ x1_plain_text = x1_value['plaintext']
 x1_lmo = x1_value['leakage_model_output']
 
 # for multiple traces (x2, x3), the return is a 'TraceBatchContainer' object, which has two main attributes: leakages and values
-# we can obtain by
+# we can obtain them by
 x2_leakages = x2.leakages  # ndarray
 x2_values = x2.values  # dict
 
-# obtain customized traces (intercept along time axis)
+# obtain customized traces (intercept along the time axis)
 # can pass a generator-like, or just desired time sample index list
 
 # get traces for the first 5 time samples
@@ -96,8 +96,156 @@ x4 = container[:].leakages
 container.leakage_section = [0, 2, 4]
 x5 = container[:].leakages
 ```
-#### Single Trail
+#### Session
+In lascar, there are 3 main class groups: [containers](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/container)(define the functionality for traces generation and storage), [engines](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/engine)(define functionalities to process traces, such as attack methods, evaluation methods, etc.)
+<div align=center>, and [outputs](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/output)(define functionalities to manage results obtained from engines, saving as plots, .XML files, .txt files, etc.). [Session]() in lascar is a combination-like class, it will get batches of side channel traces from containers, distribute the batches to the registered engines, and manage the results by outputs.
+<img src="https://user-images.githubusercontent.com/54566117/215396038-a92fb85e-8f8f-4f3f-b946-f6419411f0d5.png" width="60%">
+</div>
+
+<br>
+
 ##### Attack
+We just list a few of the SCA attack methods implemented in this repository. For parameters used in SCA attacks, please refer to [attack_configs.py](https://github.com/singularity6033/my_lascar/blob/master/configs/attack_configs.py).
+
+###### Correlation Power Attack
+The key component to designing CPA is the selection_function (one input parameter for the cpa engine), which returns a modelization of the leakage (hypothetical leakage). In our case (simulation), it will take the attack byte and the attack time sample point as inputs to get the plaintext we assume to attack.
+```
+def cpa_attack(params, trace_params, output_path):
+    container = None
+    if params['mode'] == 'normal':
+        container = SimulatedPowerTraceContainer(config_params=trace_params)
+    elif params['mode'] == 'real':
+        pass
+
+    # attack bytes and attack time sample point
+    a_byte = container.idx_exp[0]
+    attack_time = container.attack_sample_point
+
+    # selection attack regions along the time axis
+    # container.leakage_section = params['attack_range']
+
+    def selection_function(
+            value, guess, attack_byte=a_byte, at=attack_time
+    ):  # selection_with_guess function must take 2 arguments: value and guess
+        return hamming(sbox[value["plaintext"][attack_byte][at] ^ guess])
+
+    guess_range = range(params['no_of_key_guesses'])
+
+    cpa_engine = CpaEngine(params['engine_name'],
+                           selection_function,
+                           guess_range,
+                           solution=params['idx_of_correct_key_guess'])
+
+    if not os.path.exists(output_path):
+        os.makedirs(output_path)
+
+    session = Session(container,
+                      engine=cpa_engine,
+                      output_method=SingleMatrixPlotOutputMethod(
+                          figure_params_along_time=params['figure_params_along_time'],
+                          figure_params_along_trace=params['figure_params_along_trace'],
+                          output_path=output_path,
+                          filename='cpa',
+                          contain_raw_file=True),
+                      output_steps=params['batch_size'])
+
+    session.run(batch_size=params['batch_size'])
+
+```
+There are two main ways to run the CPA as well as other attack methods and evaluation methods, they are almost the same:
+```
+import os
+from tqdm import tqdm
+from Lib_SCA.config_extractor import JSONConfig
+from configs.attack_configs import cpa_config
+from configs.simulation_configs import normal_simulated_traces
+from Lib_SCA.lascar import SimulatedPowerTraceContainer
+from Lib_SCA.lascar import CpaEngine, hamming, Session, SingleMatrixPlotOutputMethod
+from Lib_SCA.lascar.tools.aes import sbox
+
+
+if __name__ == '__main__':
+    # for the single trail (just use parameters once)
+    cpa_attack(cpa_config, normal_simulated_traces, output_path='./results/cpa')
+
+    # for the multiple trails (parameters sweeping)
+    # initial parameters for CPA and simulated traces
+    gt_params = cpa_config
+    trace_info = normal_simulated_traces
+
+    # create .json file to save all parameters setting
+    json_config = JSONConfig('graph_direct_test_attack_v1')\
+
+    for m_number_of_traces in [5000, 10000, 50000]:
+        for m_noise_sigma_el in [0, 0.5]:
+            for shuffle_state in [True, False]:
+                for shift_state in [True, False]:
+                    trace_info['number_of_traces'] = m_number_of_traces
+                    trace_info['noise_sigma_el'] = m_noise_sigma_el
+                    trace_info['shuffle'] = shuffle_state
+                    trace_info['shift'] = shift_state
+                    # create '_id' to identify each record
+                    trace_info['_id'] = '_el_' + str(m_noise_sigma_el) + '_#shift_' + str(shift_state) + \
+                                        '_#trace_' + str(trace_info['number_of_traces'] // 1000) + 'k'
+                    json_config.generate_config(trace_info)
+
+    # get .json file just created and read all parameters setting
+    dict_list = json_config.get_config()
+    for i, dict_i in tqdm(enumerate(dict_list)):
+        print('[INFO] Processing #', i)
+        cpa_attack(gt_params, dict_i, './results/cpa/' + dict_i['_id'])
+```
+
+###### Differential Power Attack
+The key component to designing DAP is the selection_function (one input parameter for the cpa engine), which returns a modelization of the leakage (hypothetical leakage). In our case (simulation), it will take the attack byte and the attack time sample point as inputs to get the plaintext we assume to attack.
+```{ .py }
+def dpa_attack(params, trace_params, output_path):
+    container = None
+    if params['mode'] == 'normal':
+        container = SimulatedPowerTraceContainer(config_params=trace_params)
+    elif params['mode'] == 'real':
+        pass
+        # container = real_trace_generator()
+
+    attack_byte = container.idx_exp[0]
+    attack_time = container.attack_sample_point
+
+    # selection attack regions along time axis
+    # container.leakage_section = params['attack_range']
+    """
+    Then we build the DpaEngine.
+    
+    If you take a look at the help for DpaEngine, you'll see that it needs 3 things to be instantiated:
+    - a name for the engine ("dpa" in our case)
+    - a selection function (under guess hypothesis): this function will separate the traces into two sets, depending on a hypothesis: "guess". This function will be applied on every trace values, for every possible guess.
+    - a guess_range: what are the guesses you want to test?
+    """
+
+    def selection_function(value, guess, ab=attack_byte, at=attack_time):
+        # LSB
+        return sbox[value["plaintext"][ab][at] ^ guess] & 1
+
+    guess_range = range(params['no_of_key_guesses'])
+
+    dpa_engine = DpaEngine(params['engine_name'],
+                           selection_function,
+                           guess_range,
+                           solution=params['idx_of_correct_key_guess'])
+
+    if not os.path.exists(output_path):
+        os.makedirs(output_path)
+
+    session = Session(container,
+                      engine=dpa_engine,
+                      output_method=SingleMatrixPlotOutputMethod(
+                          figure_params_along_time=params['figure_params_along_time'],
+                          figure_params_along_trace=params['figure_params_along_trace'],
+                          output_path=output_path,
+                          filename='dpa',
+                          contain_raw_file=True),
+                      output_steps=params['batch_size'])
+
+    session.run(batch_size=params['batch_size'])
+```
 ##### Evaluation
-#### Multiple Trails
 
