@@ -239,7 +239,7 @@ def dpa_attack(params, trace_params, output_path):
 ```
 #### Evaluation
 We just list a few of the SCA evaluation methods implemented in this repository. For parameters used in SCA evaluations, please refer to [evaluation_configs.py](https://github.com/singularity6033/my_lascar/blob/master/configs/evaluation_configs.py).
-##### t-test
+##### T-Test
 The partition_function in t-test will return the threshold to partition the random and fixed traces.
 ```python
 def tt_test(params, trace_params, output_path):
