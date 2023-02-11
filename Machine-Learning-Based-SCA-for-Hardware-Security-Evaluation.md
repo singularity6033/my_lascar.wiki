@@ -325,5 +325,55 @@ def continuous_mutual_information(params, trace_params, output_path):
 ```
 ##### Graph-Related
 In progress...
-## Real Traces
+
+## Output
+In lascar, there are many ways to output our results obtained from the session, such as plotting figures, generating .h5, and .pickle files, etc. In our project, we designed many self-defined [plotting methods](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/output) to handle different session outputs. There 5 basic types: SingleMatrixPlotOutputMethod, SingleVectorPlotOutputMethod, SingleOnePlotOutputMethod, MultipleMatrixPlotsOutputMethod, and NonIncrementalOutputMethod.
+
+
+The first 3 types are mainly designed for single output (the return value does not belong to any multiple data containers (list, tuple...)), to plot 2-d arrays, 1-d arrays (vectors), and single values respectively. MultipleMatrixPlotsOutputMethod is designed for multiple outputs, such as that the return value belongs to a 2-d tuple. The first 4 types just mentioned have two types of plotting figures, one is along the time axis and the other is along the trace number axis (incremental plotting), which are common kinds of figures used in SCA.
+
+
+NonIncrementalOutputMethod is also designed for single output with a single value but has no incremental plotting.
+
+
+All plotting methods can also generate a raw data file (.txt) for further analysis and plotting.
+
+We take CPA as an example, the output type of CPA is a single 2-d array, where the row axis is represented by different key guesses and the column axis is represented by different time samples, therefore we choose SingleMatrixPlotOutputMethod (we only show the functionality):
+```python
+# our self-defined output method is used as one input parameter of the Session class (output method).
+session = Session(container,
+                  engine=cpa_engine,
+                  output_method=SingleMatrixPlotOutputMethod(
+                          figure_params_along_time=params['figure_params_along_time'],  # plotting setting for the figure along the time axis
+                          figure_params_along_trace=params['figure_params_along_trace'], # plotting setting for the figure along the time axis
+                          output_path=output_path, # outpath to save figures and potential raw files
+                          filename='cpa', # the name of figures and potential raw files
+                          contain_raw_file=True), # whether to output the raw data file also (.txt)
+                  output_steps=params['batch_size'])
+```
+
+
+The output results are shown below:
+Along the time axis:
+<div align=center>
+<img src="https://user-images.githubusercontent.com/54566117/218250172-d4d37500-effa-415f-b6ee-665cac8554fe.png" width="50%">
+</div>
+
+<br>
+
+Along the trace number axis:
+<div align=center>
+<img src="https://user-images.githubusercontent.com/54566117/218250297-9c294f2d-8d7d-41ab-9006-2dd685bece51.png" width="50%">
+</div>
+
+<br>
+
+Output path structure (containing raw data files):
+<div align=center>
+<img src="https://user-images.githubusercontent.com/54566117/218250389-f12c70b8-30bf-4e5c-bfea-8db2512d5154.png" width="50%">
+</div>
+
+<br>
+
+# Real Traces
 In progress...
