@@ -333,7 +333,7 @@ In lascar, there are many ways to output our results obtained from the session, 
 The first 3 types are mainly designed for single output (the return value does not belong to any multiple data containers (list, tuple...)), to plot 2-d arrays, 1-d arrays (vectors), and single values respectively. MultipleMatrixPlotsOutputMethod is designed for multiple outputs, such as that the return value belongs to a 2-d tuple. The first 4 types just mentioned have two types of plotting figures, one is along the time axis and the other is along the trace number axis (incremental plotting), which are common kinds of figures used in SCA.
 
 
-NonIncrementalOutputMethod is also designed for single output with a single value but has no incremental plotting.
+NonIncrementalOutputMethod is also designed output with no incremental plotting.
 
 
 All plotting methods can also generate a raw data file (.txt) for further analysis and plotting.
