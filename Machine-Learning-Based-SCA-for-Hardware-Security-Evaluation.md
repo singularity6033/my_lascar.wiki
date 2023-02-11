@@ -327,7 +327,7 @@ def continuous_mutual_information(params, trace_params, output_path):
 In progress...
 
 ## Output
-In lascar, there are many ways to output our results obtained from the session, such as plotting figures, generating .h5, and .pickle files, etc. In our project, we designed many self-defined [plotting methods](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/output) to handle different session outputs. There 5 basic types: SingleMatrixPlotOutputMethod, SingleVectorPlotOutputMethod, SingleOnePlotOutputMethod, MultipleMatrixPlotsOutputMethod, and NonIncrementalOutputMethod.
+In lascar, there are many ways to output our results obtained from the session, such as plotting figures, generating .h5, and .pickle files, etc. In our project, we designed many self-defined [plotting methods](https://github.com/singularity6033/my_lascar/blob/master/Lib_SCA/lascar/output/my_output_method.py) to handle different session outputs. There 5 basic types: SingleMatrixPlotOutputMethod, SingleVectorPlotOutputMethod, SingleOnePlotOutputMethod, MultipleMatrixPlotsOutputMethod, and NonIncrementalOutputMethod.
 
 
 The first 3 types are mainly designed for single output (the return value does not belong to any multiple data containers (list, tuple...)), to plot 2-d arrays, 1-d arrays (vectors), and single values respectively. MultipleMatrixPlotsOutputMethod is designed for multiple outputs, such as that the return value belongs to a 2-d tuple. The first 4 types just mentioned have two types of plotting figures, one is along the time axis and the other is along the trace number axis (incremental plotting), which are common kinds of figures used in SCA.
