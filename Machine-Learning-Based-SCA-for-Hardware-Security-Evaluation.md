@@ -349,7 +349,7 @@ session = Session(container,
                           output_path=output_path, # outpath to save figures and potential raw files
                           filename='cpa', # the name of figures and potential raw files
                           contain_raw_file=True), # whether to output the raw data file also (.txt)
-                  output_steps=params['batch_size'])
+                  output_steps=200)
 ```
 
 
