@@ -1,4 +1,4 @@
-# Simulated Traces
+# Background
 ## Background
 In simulated power traces, each time sample point of one power trace is modeled as a sum of four power components: exploitable power, switching noise power, electronic noise power, and constant power (shown below).
 
