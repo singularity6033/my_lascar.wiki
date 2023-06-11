@@ -1,4 +1,4 @@
-# Overview
+## Overview
 
 In lascar, there are 3 main class groups: [containers](https://github.com/singularity6033/MLB_SCA/tree/master/Lib_SCA/lascar/container) (define the functionality for traces generation and storage), [engines](https://github.com/singularity6033/MLB_SCA/tree/master/Lib_SCA/lascar/engine) (define functionalities to process traces, such as attack methods, evaluation methods, etc.), and [outputs](https://github.com/singularity6033/MLB_SCA/tree/master/Lib_SCA/lascar/output) (define functionalities to manage results obtained from engines, saving as plots, XML files, txt files, etc.). [Session](https://github.com/singularity6033/MLB_SCA/blob/master/Lib_SCA/lascar/session.py) in lascar is a combination-like class, it will get the batch of side channel traces from **containers**, distribute them to registered **engines**, and manage results by **outputs**.
 <div align=center>
@@ -6,9 +6,9 @@ In lascar, there are 3 main class groups: [containers](https://github.com/singul
 </div>
 <br>
 
-# Dataset
+## Dataset
 
-## Simulated Data
+### Simulated Data
 
 In Side Channel Analysis (SCA), we collect power traces from cryptographic devices to analyze. In the context of a given attack scenario, the power consumption of a point of a power trace can be modeled as the sum of the exploitable power consumption $P_{exp}$, the switching noise $P_{sw.noise}$, the electronic noise $P_{el.noise}$, and the constant component $P_{const}$.
 
@@ -52,11 +52,11 @@ For simulated power traces (normal and fixed-random), [configuration parameters]
 - **shuffle + shuffle_range**: shuffle countermeasure
 - **shift + shift_range**: shift countermeasure
 
-## Real Data
+### Real Data
 
 The real power traces are physically collected from cryptographic devices, which is usually saved as .sx file and can be opened and read as any .h5 file. In this project, we use [base function](https://github.com/singularity6033/MLB_SCA/blob/master/Lib_SCA/hdf5_files_import.py) and two main [interfaces](https://github.com/singularity6033/MLB_SCA/blob/master/real_traces_generator.py) to handle with real power traces. In base function, you can use pre-defined parameters (such as start trace index, end trace index, start time index, end time index...) and also find any key information in the given dataset if you want. In the two main interfaces, they will call the base function inside, preprocess the data and construct them as lascar container class, also output some additional information. The difference is that the 2nd one is used to extract random records in some fixed-random datasets.
 
-## Usage
+## Container
 
 In lascar, all data should be constructed in lascar container class (simulated data is generated from children class of the container so it doesn't need additional conversion), which is the collection for the trace class in lascar. Each trace has two components: leakage (power values, ndarray) and value (middle term along with the leakage, dictionary). For simulated data, the "value" contains 'plaintext', 'leakage_model_output', 'keys', 'power_components' (used to calculate SNR), 'mask', 'trace_idx' (used to partition fixed and random traces), etc; for real data, the "value" contains 'plaintexts', 'ciphertexts', 'trace_idx'.
 
@@ -111,10 +111,11 @@ container.leakage_section = [0, 2, 4]
 x5 = container[:].leakages
 ```
 
-# Engine
+## Engine
+
 We will not introduce [engines](https://github.com/singularity6033/MLB_SCA/tree/master/Lib_SCA/lascar/engine) here, you can find detailed and specific implementations in the code file.
 
-# Output
+## Output
 
 In lascar, there are many ways to output results obtained from the session, such as plotting figures, generating .h5, and .pickle files, etc. In our project, we designed many self-defined [plotting methods](https://github.com/singularity6033/my_lascar/blob/master/Lib_SCA/lascar/output/my_output_method.py) to handle different session outputs. There are 5 basic types: SingleMatrixPlotOutputMethod, SingleVectorPlotOutputMethod, SingleOnePlotOutputMethod, MultipleMatrixPlotsOutputMethod, and NonIncrementalOutputMethod.
 
@@ -158,48 +159,63 @@ Output path structure (containing raw data files):
 <div align=center>
 <img src="https://user-images.githubusercontent.com/54566117/218250389-f12c70b8-30bf-4e5c-bfea-8db2512d5154.png" width="50%">
 </div>
-
 <br>
 
-# Examples
-## Attack
+## Examples
 
-We just list a few of the SCA attack methods implemented in this repository. For parameters used in SCA attacks, please refer to [attack_configs.py](https://github.com/singularity6033/my_lascar/blob/master/configs/attack_configs.py).
+We list SCA attack methods implemented in this repository: [Correlation Power Attack (CPA)](https://github.com/singularity6033/MLB_SCA/blob/master/my_cpa.py), [Differential Power Attack (DPA)](https://github.com/singularity6033/MLB_SCA/blob/master/my_dpa.py), [Graph-Based Attack](https://github.com/singularity6033/MLB_SCA/blob/master/my_graph_attack.py). For parameters used in those SCA attacks, please refer to [attack_configs.py](https://github.com/singularity6033/MLB_SCA/blob/master/configs/attack_configs.py).
 
-##### Correlation Power Attack (CPA)
+We list SCA evaluation methods implemented in this repository: [Chi2 Test](https://github.com/singularity6033/MLB_SCA/blob/master/my_chi2test.py), [Continuous Mutual Information (CMI)](https://github.com/singularity6033/MLB_SCA/blob/master/my_cmi.py), [T-Test](https://github.com/singularity6033/MLB_SCA/blob/master/my_ttest.py), [Graph-Based Evaluation](https://github.com/singularity6033/MLB_SCA/blob/master/my_ttest.py). For parameters used in those SCA evaluation methods, please refer to [evaluation_configs.py](https://github.com/singularity6033/MLB_SCA/blob/master/configs/evaluation_configs.py).
 
-The selection_function in CPA (one input parameter for the cpa engine) will return a modelization of the leakage (hypothetical leakage). In our case (simulation), it will take the attack byte and the attack time sample point as inputs to get the plaintext we assume to attack.
+In most of cases, we have to self-define selection functions for SCA attack and partition functions for SCA evaluation.
+
+### Usage
+
+We will take CPA as an example to demonstrate all necessary procedures needed to be taken and how to run the code in this repository. First, we have to define the functionality for CPA. It will take 3 inputs, **params** is parameters for the CPA engine as well as the real trace information if use (dataset path, number of traces, ...), see the corresponding part in [attack_configs.py](https://github.com/singularity6033/MLB_SCA/blob/master/configs/attack_configs.py); **trace_params** is parameters for simulated traces (only used in 'normal' or 'fixed_random' mode), see details in [simulation_configs.py](https://github.com/singularity6033/MLB_SCA/blob/master/configs/simulation_configs.py); **output_path** is the save path for the result.
 
 ```python
 def cpa_attack(params, trace_params, output_path):
     container = None
     if params['mode'] == 'normal':
         container = SimulatedPowerTraceContainer(config_params=trace_params)
+        # attack bytes and attack time point
+        a_byte = container.idx_exp[0]
+        attack_time = container.attack_sample_point
     elif params['mode'] == 'real':
-        pass
-
-    # attack bytes and attack time sample point
-    a_byte = container.idx_exp[0]
-    attack_time = container.attack_sample_point
+        container, t_info = real_trace_container(dataset_path=params['dataset_path'],
+                                                 num_traces=params['num_traces'],
+                                                 t_start=0,
+                                                 t_end=1262)
+    attack_byte = params['attack_byte']
 
     # selection attack regions along the time axis
     # container.leakage_section = params['attack_range']
 
+    # The selection_function in CPA (one input parameter for the cpa engine) will return a modelization of the leakage (hypothetical leakage).
     def selection_function(
-            value, guess, attack_byte=a_byte, at=attack_time
+            value, guess, ab=attack_byte
     ):  # selection_with_guess function must take 2 arguments: value and guess
-        return hamming(sbox[value["plaintext"][attack_byte][at] ^ guess])
+        return hamming(sbox[value["plaintexts"][ab] ^ guess])
 
     guess_range = range(params['no_of_key_guesses'])
 
+    # if you run the code on CPU-only pc or server, pls pass jit=False here
     cpa_engine = CpaEngine(params['engine_name'],
                            selection_function,
                            guess_range,
-                           solution=params['idx_of_correct_key_guess'])
+                           solution=-1)
 
     if not os.path.exists(output_path):
         os.makedirs(output_path)
 
+    # construct session here, pass container, engine, and output method
+    '''
+    noted if we pass output step here, session will break at each step, call finialize function of engines and record the result
+    the output step is usually set to be equal to the batch size, if not, the session will choose the minimum one to run the code
+    if we do not pass output step here or leave it None, the session will only call finialize function of engines once at the end of last batch of data
+    we suggest that if you do not need data along trace axis, just do not pass the output step parameters here
+    '''
+    
     session = Session(container,
                       engine=cpa_engine,
                       output_method=SingleMatrixPlotOutputMethod(
@@ -214,21 +230,29 @@ def cpa_attack(params, trace_params, output_path):
 
 ```
 
-There are two ways to run the CPA as well as other SCA attack methods and SCA evaluation methods, they are almost the same:
+There are two ways to run the code: **single trail** (just use parameters once) and **multiple trails** (parameters sweeping), we also take CPA as an example.
+
+#### single trail
 
 ```python
 if __name__ == '__main__':
     # for the single trail (just use parameters once)
     cpa_attack(cpa_config, normal_simulated_traces, output_path='./results/cpa')
+```
 
+#### multiple trails
+
+```python
+if __name__ == '__main__':
     # for the multiple trails (parameters sweeping)
     # initial parameters for CPA and simulated traces
     gt_params = cpa_config
     trace_info = normal_simulated_traces
 
-    # create .json file to save all parameters setting
-    json_config = JSONConfig('graph_direct_test_attack_v1')\
+    # create .json file to save all parameters setting, parameter is the name of your .json file
+    json_config = JSONConfig('graph_direct_test_attack_v1')
 
+    # in this case we only run sweeping on simulated trace parameters
     for m_number_of_traces in [5000, 10000, 50000]:
         for m_noise_sigma_el in [0, 0.5]:
             for shuffle_state in [True, False]:
@@ -242,164 +266,25 @@ if __name__ == '__main__':
                                         '_#trace_' + str(trace_info['number_of_traces'] // 1000) + 'k'
                     json_config.generate_config(trace_info)
 
-    # get .json file just created and read all parameters setting
+    # get .json file just created and read all parameters records
     dict_list = json_config.get_config()
     for i, dict_i in tqdm(enumerate(dict_list)):
         print('[INFO] Processing #', i)
         cpa_attack(gt_params, dict_i, './results/cpa/' + dict_i['_id'])
 ```
 
-##### Differential Power Attack (DPA)
+### Graph-Related
 
-The selection_function in DPA (one input parameter for the dpa engine) will return a value to partition different groups of traces. In our case, it will take the Least Significant Bit (LSB) of the modelization of the leakage as the threshold.
+We will briefly list some graph-based techniques implemented in this repository. All detials (comments and references) can be found in the specific code files.
 
-```python
-def dpa_attack(params, trace_params, output_path):
-    container = None
-    if params['mode'] == 'normal':
-        container = SimulatedPowerTraceContainer(config_params=trace_params)
-    elif params['mode'] == 'real':
-        pass
-        # container = real_trace_generator()
+#### Graph Construction
 
-    attack_byte = container.idx_exp[0]
-    attack_time = container.attack_sample_point
+We defined some basic and old graph-based classes in [graph_construction_basic.py](https://github.com/singularity6033/MLB_SCA/blob/master/Lib_SCA/lascar/engine/graph_construction_basic.py), including base graph, phase space reconstruction graph and amplitudes based graph, etc. There are other two graph construction files [graph_construction_test_engine.py](https://github.com/singularity6033/MLB_SCA/blob/master/Lib_SCA/lascar/engine/graph_construction_test_engine.py) and [graph_construction_attack_engine.py](https://github.com/singularity6033/MLB_SCA/blob/master/Lib_SCA/lascar/engine/graph_construction_attack_engine.py), which are sepcifically designed for graph evaluation and graph attack (they may use some classes in graph_construction_basic.py anyway). These two files write graph construction methods into the lascar engine class (the **update** function), will mainly accumulate some middle terms used in the construction porcess, these methods consist of phase space reconstruction graph, amplitudes based graph, trace batch graph and trace all graphs (correlation, histogram-based like ks distance and chi2score), the last one is the most important as it is practically feasible.
 
-    # selection attack regions along time axis
-    # container.leakage_section = params['attack_range']
-    """
-    Then we build the DpaEngine.
-    
-    If you take a look at the help for DpaEngine, you'll see that it needs 3 things to be instantiated:
-    - a name for the engine ("dpa" in our case)
-    - a selection function (under guess hypothesis): this function will separate the traces into two sets, depending on a hypothesis: "guess". This function will be applied on every trace values, for every possible guess.
-    - a guess_range: what are the guesses you want to test?
-    """
+#### Graph Evaluation
 
-    def selection_function(value, guess, ab=attack_byte, at=attack_time):
-        # LSB
-        return sbox[value["plaintext"][ab][at] ^ guess] & 1
+Graph-based evaluation methods are defined in [graph_testing_basic.py](https://github.com/singularity6033/MLB_SCA/blob/master/Lib_SCA/lascar/engine/graph_testing_basic.py), including 3 direct two-sample graph hypothetical testing methods, graph community based testing (one to one) and etc. Main interfaces of graph evaluation are defined in [graph_testing_engine.py](https://github.com/singularity6033/MLB_SCA/blob/master/Lib_SCA/lascar/engine/graph_testing_engine.py), which are children classes of those construction classes in [graph_construction_test_engine.py](https://github.com/singularity6033/MLB_SCA/blob/master/Lib_SCA/lascar/engine/graph_construction_test_engine.py) (also inherited from the lascar engine class), and we only define **finalize** functionalities in those main interfaces of graph evaluation.
 
-    guess_range = range(params['no_of_key_guesses'])
+#### Graph Attack
 
-    dpa_engine = DpaEngine(params['engine_name'],
-                           selection_function,
-                           guess_range,
-                           solution=params['idx_of_correct_key_guess'])
-
-    if not os.path.exists(output_path):
-        os.makedirs(output_path)
-
-    session = Session(container,
-                      engine=dpa_engine,
-                      output_method=SingleMatrixPlotOutputMethod(
-                          figure_params_along_time=params['figure_params_along_time'],
-                          figure_params_along_trace=params['figure_params_along_trace'],
-                          output_path=output_path,
-                          filename='dpa',
-                          contain_raw_file=True),
-                      output_steps=params['batch_size'])
-
-    session.run(batch_size=params['batch_size'])
-```
-
-#### Evaluation
-
-We just list a few of the SCA evaluation methods implemented in this repository. For parameters used in SCA evaluations, please refer to [evaluation_configs.py](https://github.com/singularity6033/my_lascar/blob/master/configs/evaluation_configs.py).
-
-##### T-Test
-
-The partition_function in t-test will return the threshold to partition the random and fixed traces.
-
-```python
-def tt_test(params, trace_params, output_path):
-    container = None
-    if params['mode'] == 'fix_random':
-        container = SimulatedPowerTraceFixedRandomContainer(config_params=trace_params)
-
-    def partition_function(value):
-        # partition_function must take 1 argument: the value returned by the container at each trace
-        # fix and random sets have already been partitioned in the container
-        return int(value["trace_idx"] % 2 == 0)
-
-    ttest_engine = TTestEngine(params['engine_name'], partition_function)
-
-    # We choose here to plot the resulting curve
-    session = Session(container,
-                      engine=ttest_engine,
-                      output_method=SingleVectorPlotOutputMethod(
-                          figure_params_along_time=params['figure_params_along_time'],
-                          figure_params_along_trace=params['figure_params_along_trace'],
-                          output_path=output_path),
-                      output_steps=params['batch_size'])
-    session.run(batch_size=params['batch_size'])
-```
-
-##### Continuous Mutual Information (CMI)
-
-A powerful SCA evaluation method, the paper link is [here](https://github.com/singularity6033/my_lascar/files/10533238/2011-A.statistical.test.for.information.leaks.using.continuous.mutual.information.pdf). CMI will also require the secret key information to get the mutual information as attack results first and then calculate the evaluation metrics, so in simulation, it will use the normal simulated power traces.
-
-```python
-def continuous_mutual_information(params, trace_params, output_path):
-    params = params
-    container = None
-    if params['mode'] == 'normal':
-        container = SimulatedPowerTraceContainer(config_params=trace_params)
-    elif params['mode'] == 'real':
-        pass
-
-    a_byte = container.idx_exp[0]
-    attack_time = container.attack_sample_point
-
-    # selection attack regions along time axis
-    # container.leakage_section = params['attack_range']
-
-    def selection_function(
-            value, guess, ab=a_byte, at=attack_time
-    ):
-        return hamming(sbox[value["plaintext"][ab][at] ^ guess])
-
-    guess_range = range(params['no_of_key_guesses'])
-
-    def calc_best_num_of_hist_bins(no_of_bytes, no_of_masking_bytes):
-        return no_of_bytes * (no_of_masking_bytes + 1) * 8 + 1
-
-    if not container.masking:
-        num_bins = calc_best_num_of_hist_bins(container.number_of_bytes, 0)
-    else:
-        num_bins = calc_best_num_of_hist_bins(container.number_of_bytes, container.number_of_masking_bytes)  # or 0 ('auto')
-        
-    hist_boundary = [0, num_bins-1]  # or None
-
-    mi_engine = CMI_Engine_By_Histogram(params['engine_name'],
-                                        selection_function,
-                                        guess_range,
-                                        num_bins=num_bins,
-                                        hist_boundary=hist_boundary,
-                                        num_shuffles=params['num_shuffles'],
-                                        solution=params['idx_of_correct_key_guess'])
-    
-    session = Session(container,
-                      engine=mi_engine,
-                      output_method=MultipleMatrixPlotsOutputMethod(figure_params_along_time=params['figure_params_along_time'],
-                                                                    figure_params_along_trace=params['figure_params_along_trace'],
-                                                                    output_path=output_path,
-                                                                    display=False),
-                      # output_steps=params['batch_size']
-                      )
-    session.run(batch_size=params['batch_size'])
-
-    del container
-    del mi_engine
-    del session
-```
-
-##### Graph-Related
-
-In progress...
-
-
-
-# Real Traces
-
-In progress...
+We proposed two kinds of graph-based attack. The one is called single-bit attack, which is also a DPA-like attack, where we partition our data in batch based on whether each bit of sbox outputs is 0 or 1, and convert them into graphs then calculate some graph-based distances ([graph_attack_basic.py](https://github.com/singularity6033/MLB_SCA/blob/master/Lib_SCA/lascar/engine/graph_attack_basic.py)) to measure the difference, maximum result will indicate the correct key. The other is called multi-bits attack, which is also a CPA-like attack, where we do not partition our data in batch into two classes (0 or 1), instead we partition our data in batch based on hamming weight model outputs, in other words we divide data into 9 classes in total (but we will merge them into 5 classes because of some biases), then we do graph construction and use chi2socre-type graph distance to take all classes into consideration. Similarly, main interfaces of graph attack are also defined in [graph_attack_engine.py](https://github.com/singularity6033/MLB_SCA/blob/master/Lib_SCA/lascar/engine/graph_attack_engine.py), which are children classes of those construction classes in [graph_construction_attack_engine.py](https://github.com/singularity6033/MLB_SCA/blob/master/Lib_SCA/lascar/engine/graph_construction_attack_engine.py) (also inherited from the lascar engine class), and we only define **finalize** functionalities in those main interfaces of graph attack.
