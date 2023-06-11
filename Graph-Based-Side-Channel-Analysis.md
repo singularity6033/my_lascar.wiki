@@ -1,19 +1,27 @@
+# Overview
+
+In lascar, there are 3 main class groups: [containers](https://github.com/singularity6033/MLB_SCA/tree/master/Lib_SCA/lascar/container) (define the functionality for traces generation and storage), [engines](https://github.com/singularity6033/MLB_SCA/tree/master/Lib_SCA/lascar/engine) (define functionalities to process traces, such as attack methods, evaluation methods, etc.), and [outputs](https://github.com/singularity6033/MLB_SCA/tree/master/Lib_SCA/lascar/output) (define functionalities to manage results obtained from engines, saving as plots, XML files, txt files, etc.). [Session](https://github.com/singularity6033/MLB_SCA/blob/master/Lib_SCA/lascar/session.py) in lascar is a combination-like class, it will get the batch of side channel traces from **containers**, distribute them to registered **engines**, and manage results by **outputs**.
+<div align=center>
+<img src="https://user-images.githubusercontent.com/54566117/215396038-a92fb85e-8f8f-4f3f-b946-f6419411f0d5.png" width="50%">
+</div>
+<br>
+
 # Dataset
 
 ## Simulated Data
 
-In Side Channel Analysis (SCA), we collect power traces from cryptographic devices to analyze. In the context of a given attack scenario, the power consumption of a point of a power trace can be modeled as the sum of the exploitable power consumption $P_{exp}$, the switching noise $P_{sw.noise}$, the electronic noise $P_{el.noise}$, noise, and the constant component $P_{const}$.
+In Side Channel Analysis (SCA), we collect power traces from cryptographic devices to analyze. In the context of a given attack scenario, the power consumption of a point of a power trace can be modeled as the sum of the exploitable power consumption $P_{exp}$, the switching noise $P_{sw.noise}$, the electronic noise $P_{el.noise}$, and the constant component $P_{const}$.
 
 $$ P_{total} = P_{exp} + P_{sw.noise} + P_{el.noise} + P_{const}$$
 
-For $P_{exp}$ and $P_{sw.noise}$, the formation starts from plaintexts, XOR with secret keys, and outputs are processed by sbox operations in AES (Advanced Encryption Standard) and power models (hamming weight, hamming distance, etc.). Noted that the aforementioned procedure is only for one byte, if there are multiple exploitable bytes or switching noise bytes, all of them should be calculated, summed together, and multiplied by optional linear coefficients to construct $P_{exp}$ and $P_{sw.noise}$. For the electronic noise power, it is randomly generated from a pre-defined multi-Gaussian distribution. The constant power is trivial and usually set to zero in our case.
+For $P_{exp}$ and $P_{sw.noise}$, they start from plaintexts XOR with secret keys, then go through sbox operations in AES (Advanced Encryption Standard) and power models (hamming weight, hamming distance, etc.). Noted that the aforementioned procedure is only for one byte, if there are multiple exploitable bytes or switching noise bytes, all of them should be calculated, summed together, and multiplied by optional linear coefficients to construct $P_{exp}$ and $P_{sw.noise}$. For the electronic noise power, it is randomly generated from a pre-defined multi-Gaussian distribution. The constant power is trivial and usually set to zero in our case.
 
 <div align=center>
 <img src="https://user-images.githubusercontent.com/54566117/215254199-571610b0-a355-4e35-b11f-763f0be52c81.png" width="60%">
 </div>
 <br>
 
-In this project, we divide simulated power traces into two categories: [normal power traces](https://github.com/singularity6033/my_lascar/blob/master/configs/simulation_configs.py) and [fix-random power traces](https://github.com/singularity6033/my_lascar/blob/master/configs/simulation_configs.py), where the previous one is used in SCA attacks (CPA, DPA, MI...) while the latter one is used in SCA evaluations (T-Test, Chi2-Test...). Most parameters of these two classes are the same, except for the plaintexts, which are randomly generated from a uniform distribution in normal power traces but manually given in fix-random power traces. Moreover, there is no switching noise power component and the attack time sample point in the fix-random power trace.
+In this project, we divide simulated power traces into two categories: normal power traces and fixed-random power traces, where the previous one is usually used in SCA attacks (CPA, DPA, MI...) while the latter in SCA evaluations (T-Test, Chi2-Test...). Most parameters of these two classes are the same, except for the plaintexts, which are randomly generated from a uniform distribution in normal power traces but manually given in fixed-random power traces. Moreover, there is no switching noise power component and the attack time sample point in the fix-random power trace.
 
 In the normal power trace, the attack time sample point is replaced with 3 artificial time sample points: one real attack time sample point and two reference attack time sample points right behind. One reference point is almost the same as the real attack time sample point except for the amplitude while the other is except for the electronic noise term. Besides, all traces can be implemented with countermeasures (masking, shuffle, shift...).
 
@@ -23,7 +31,7 @@ In the normal power trace, the attack time sample point is replaced with 3 artif
 
 <br>
 
-For simulated power traces (normal and fix-random), [configuration parameters](https://github.com/singularity6033/my_lascar/blob/master/configs/simulation_configs.py) can be set manually for one trial or viewed as unchanged values in multiple trials, they are listed below:
+For simulated power traces (normal and fixed-random), [configuration parameters](https://github.com/singularity6033/MLB_SCA/blob/master/configs/simulation_configs.py) can be set manually for one trial or viewed as unchanged values in multiple trials, they are listed below:
 
 - **number_of_traces**: total number of traces
 - **number_of_bytes**: total number of bytes for each time sample in one trace
@@ -46,13 +54,13 @@ For simulated power traces (normal and fix-random), [configuration parameters](h
 
 ## Real Data
 
+The real power traces are physically collected from cryptographic devices, which is usually saved as .sx file and can be opened and read as any .h5 file. In this project, we use [base function](https://github.com/singularity6033/MLB_SCA/blob/master/Lib_SCA/hdf5_files_import.py) and two main [interfaces](https://github.com/singularity6033/MLB_SCA/blob/master/real_traces_generator.py) to handle with real power traces. In base function, you can use pre-defined parameters (such as start trace index, end trace index, start time index, end time index...) and also find any key information in the given dataset if you want. In the two main interfaces, they will call the base function inside, preprocess the data and construct them as lascar container class, also output some additional information. The difference is that the 2nd one is used to extract random records in some fixed-random datasets.
+
 ## Usage
 
-In lascar, each trace has two components: leakage (power values, ndarray) and value (middle term along with the leakage, dictionary), for our simulated power traces, the ["value"](https://github.com/singularity6033/my_lascar/blob/master/Lib_SCA/lascar/container/simulation_container.py) contains 'plaintext', 'leakage_model_output', 'keys', 'power_components' (used to calculate SNR), 'mask', 'trace_idx' (used to partition fixed and random traces), etc.
+In lascar, all data should be constructed in lascar container class (simulated data is generated from children class of the container so it doesn't need additional conversion), which is the collection for the trace class in lascar. Each trace has two components: leakage (power values, ndarray) and value (middle term along with the leakage, dictionary). For simulated data, the "value" contains 'plaintext', 'leakage_model_output', 'keys', 'power_components' (used to calculate SNR), 'mask', 'trace_idx' (used to partition fixed and random traces), etc; for real data, the "value" contains 'plaintexts', 'ciphertexts', 'trace_idx'.
 
-### Generation
-
-We take normal power traces as an example.
+We take simulated data (normal) as an example (real data is the same).
 
 ```python
 from Lib_SCA.lascar import SimulatedPowerTraceContainer
@@ -103,16 +111,58 @@ container.leakage_section = [0, 2, 4]
 x5 = container[:].leakages
 ```
 
-### Session
+# Engine
+We will not introduce [engines](https://github.com/singularity6033/MLB_SCA/tree/master/Lib_SCA/lascar/engine) here, you can find detailed and specific implementations in the code file.
 
-In lascar, there are 3 main class groups: [containers](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/container) (define the functionality for traces generation and storage), [engines](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/engine) (define functionalities to process traces, such as attack methods, evaluation methods, etc.), and [outputs](https://github.com/singularity6033/my_lascar/tree/master/Lib_SCA/lascar/output) (define functionalities to manage results obtained from engines, saving as plots, XML files, txt files, etc.). [Session](https://github.com/singularity6033/my_lascar/blob/master/Lib_SCA/lascar/session.py) in lascar is a combination-like class, it will get batches of side channel traces from containers, distribute the batches to the registered engines, and manage the results by outputs.
+# Output
+
+In lascar, there are many ways to output results obtained from the session, such as plotting figures, generating .h5, and .pickle files, etc. In our project, we designed many self-defined [plotting methods](https://github.com/singularity6033/my_lascar/blob/master/Lib_SCA/lascar/output/my_output_method.py) to handle different session outputs. There are 5 basic types: SingleMatrixPlotOutputMethod, SingleVectorPlotOutputMethod, SingleOnePlotOutputMethod, MultipleMatrixPlotsOutputMethod, and NonIncrementalOutputMethod.
+
+The first 3 types are mainly designed for single output (the return value does not belong to any multiple data containers (list, tuple...)), to plot 2-d arrays, 1-d arrays (vectors), and single values respectively. MultipleMatrixPlotsOutputMethod is designed for multiple outputs, such as that the return value belongs to a 2-d tuple. The first 4 types just mentioned have two types of plotting figures, one is along the time axis and the other is along the trace axis (incremental plotting), which are common kinds of figures used in SCA.
+
+NonIncrementalOutputMethod is also designed output with no incremental plotting.
+
+All plotting methods can also generate a raw data file (.txt) for further analysis and plotting.
+
+We take CPA as an example, the output type of CPA is a single 2-d array, where the size is number of key guesses * number of time samples, therefore we choose SingleMatrixPlotOutputMethod (we only show the functionality). Some parameters can be found in [cpa](https://github.com/singularity6033/MLB_SCA/blob/master/configs/attack_configs.py) configuratoin file.
+
+```python
+# our self-defined output method is used as one input parameter of the Session class (output method).
+session = Session(container,
+                  engine=cpa_engine,
+                  output_method=SingleMatrixPlotOutputMethod(
+                          figure_params_along_time=params['figure_params_along_time'],  # plotting setting for the figure along the time axis
+                          figure_params_along_trace=params['figure_params_along_trace'], # plotting setting for the figure along the time axis
+                          output_path=output_path, # outpath to save figures and potential raw files
+                          filename='cpa', # the name of figures and potential raw files
+                          contain_raw_file=True), # whether to output the raw data file also (.txt)
+                  output_steps=200)
+```
+
+The output results are shown below:
+Along the time axis:
 <div align=center>
-<img src="https://user-images.githubusercontent.com/54566117/215396038-a92fb85e-8f8f-4f3f-b946-f6419411f0d5.png" width="50%">
+<img src="https://user-images.githubusercontent.com/54566117/218250172-d4d37500-effa-415f-b6ee-665cac8554fe.png" width="50%">
 </div>
 
 <br>
 
-#### Attack
+Along the trace axis:
+<div align=center>
+<img src="https://user-images.githubusercontent.com/54566117/218250297-9c294f2d-8d7d-41ab-9006-2dd685bece51.png" width="50%">
+</div>
+
+<br>
+
+Output path structure (containing raw data files):
+<div align=center>
+<img src="https://user-images.githubusercontent.com/54566117/218250389-f12c70b8-30bf-4e5c-bfea-8db2512d5154.png" width="50%">
+</div>
+
+<br>
+
+# Examples
+## Attack
 
 We just list a few of the SCA attack methods implemented in this repository. For parameters used in SCA attacks, please refer to [attack_configs.py](https://github.com/singularity6033/my_lascar/blob/master/configs/attack_configs.py).
 
@@ -348,52 +398,7 @@ def continuous_mutual_information(params, trace_params, output_path):
 
 In progress...
 
-## Output
 
-In lascar, there are many ways to output our results obtained from the session, such as plotting figures, generating .h5, and .pickle files, etc. In our project, we designed many self-defined [plotting methods](https://github.com/singularity6033/my_lascar/blob/master/Lib_SCA/lascar/output/my_output_method.py) to handle different session outputs. There 5 basic types: SingleMatrixPlotOutputMethod, SingleVectorPlotOutputMethod, SingleOnePlotOutputMethod, MultipleMatrixPlotsOutputMethod, and NonIncrementalOutputMethod.
-
-The first 3 types are mainly designed for single output (the return value does not belong to any multiple data containers (list, tuple...)), to plot 2-d arrays, 1-d arrays (vectors), and single values respectively. MultipleMatrixPlotsOutputMethod is designed for multiple outputs, such as that the return value belongs to a 2-d tuple. The first 4 types just mentioned have two types of plotting figures, one is along the time axis and the other is along the trace number axis (incremental plotting), which are common kinds of figures used in SCA.
-
-NonIncrementalOutputMethod is also designed output with no incremental plotting.
-
-All plotting methods can also generate a raw data file (.txt) for further analysis and plotting.
-
-We take CPA as an example, the output type of CPA is a single 2-d array, where the row axis is represented by different key guesses and the column axis is represented by different time samples, therefore we choose SingleMatrixPlotOutputMethod (we only show the functionality):
-
-```python
-# our self-defined output method is used as one input parameter of the Session class (output method).
-session = Session(container,
-                  engine=cpa_engine,
-                  output_method=SingleMatrixPlotOutputMethod(
-                          figure_params_along_time=params['figure_params_along_time'],  # plotting setting for the figure along the time axis
-                          figure_params_along_trace=params['figure_params_along_trace'], # plotting setting for the figure along the time axis
-                          output_path=output_path, # outpath to save figures and potential raw files
-                          filename='cpa', # the name of figures and potential raw files
-                          contain_raw_file=True), # whether to output the raw data file also (.txt)
-                  output_steps=200)
-```
-
-The output results are shown below:
-Along the time axis:
-<div align=center>
-<img src="https://user-images.githubusercontent.com/54566117/218250172-d4d37500-effa-415f-b6ee-665cac8554fe.png" width="50%">
-</div>
-
-<br>
-
-Along the trace number axis:
-<div align=center>
-<img src="https://user-images.githubusercontent.com/54566117/218250297-9c294f2d-8d7d-41ab-9006-2dd685bece51.png" width="50%">
-</div>
-
-<br>
-
-Output path structure (containing raw data files):
-<div align=center>
-<img src="https://user-images.githubusercontent.com/54566117/218250389-f12c70b8-30bf-4e5c-bfea-8db2512d5154.png" width="50%">
-</div>
-
-<br>
 
 # Real Traces
 
