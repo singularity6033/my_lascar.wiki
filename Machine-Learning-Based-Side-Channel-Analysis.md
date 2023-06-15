@@ -12,7 +12,7 @@ In lascar, there are 3 main class groups: [containers](https://github.com/singul
 
 In Side Channel Analysis (SCA), we collect power traces from cryptographic devices to analyze. In the context of a given attack scenario, the power consumption of a point of a power trace can be modeled as the sum of the exploitable power consumption $P_{exp}$, the switching noise $P_{sw.noise}$, the electronic noise $P_{el.noise}$, and the constant component $P_{const}$.
 
-$$ P_{total} = P_{exp} + P_{sw.noise} + P_{el.noise} + P_{const}$$
+$$ P_{total} = P_{exp} + P_{sw.noise} + P_{el.noise} + P_{const} $$
 
 For $P_{exp}$ and $P_{sw.noise}$, they start from plaintexts XOR with secret keys, then go through sbox operations in AES (Advanced Encryption Standard) and power models (hamming weight, hamming distance, etc.). Noted that the aforementioned procedure is only for one byte, if there are multiple exploitable bytes or switching noise bytes, all of them should be calculated, summed together, and multiplied by optional linear coefficients to construct $P_{exp}$ and $P_{sw.noise}$. For the electronic noise power, it is randomly generated from a pre-defined multi-Gaussian distribution. The constant power is trivial and usually set to zero in our case.
 
